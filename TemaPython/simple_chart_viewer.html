@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chart Viewer</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .chart-section { margin: 20px 0; padding: 20px; border: 1px solid #ddd; }
+        textarea { width: 100%; height: 100px; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .chart-display { margin-top: 20px; text-align: center; }
+        img { max-width: 100%; border: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+    <h1>Chart Viewer</h1>
+    
+    <div class="chart-section">
+        <h3>Duration Comparison Chart</h3>
+        <textarea id="duration" placeholder="Paste your base64 string here..."></textarea>
+        <button onclick="showChart('duration')">Show Chart</button>
+        <div id="duration-display" class="chart-display"></div>
+    </div>
+
+    <script>
+        function showChart(chartId) {
+            const textarea = document.getElementById(chartId);
+            const display = document.getElementById(chartId + '-display');
+            let base64Data = textarea.value.trim();
+
+            // Remove any data:image prefix if present
+            if (base64Data.startsWith('data:image/png;base64,')) {
+                base64Data = base64Data.replace('data:image/png;base64,', '');
+            }
+
+            if (!base64Data) {
+                alert('Please paste a base64 string first!');
+                return;
+            }
+
+            // Create the image
+            const img = document.createElement('img');
+            img.src = 'data:image/png;base64,' + base64Data;
+            img.alt = 'Chart';
+            img.style.maxWidth = '100%';
+            
+            // Clear previous content and add the image
+            display.innerHTML = '';
+            display.appendChild(img);
+            
+            console.log('Chart loaded with base64 length:', base64Data.length);
+        }
+    </script>
+</body>
+</html>

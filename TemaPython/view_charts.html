@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visual Analysis Charts - Image Processing API</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+        .instructions {
+            background: #f0f8ff;
+            border-left: 4px solid #4CAF50;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+        .api-section {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .api-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .api-controls input, .api-controls select {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        .api-controls button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .api-controls button:hover {
+            background: #0056b3;
+        }
+        .api-controls button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        .chart-section {
+            margin-bottom: 40px;
+        }
+        .chart-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        .chart-description {
+            color: #666;
+            margin-bottom: 15px;
+            font-style: italic;
+        }
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 12px;
+            resize: vertical;
+        }
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .chart-display {
+            margin-top: 20px;
+            text-align: center;
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            min-height: 100px;
+        }
+        .chart-display img {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .hidden {
+            display: none;
+        }
+        .success {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .error {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .loading {
+            color: #007bff;
+            font-style: italic;
+        }
+        .response-display {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📊 Image Processing API - Visual Analysis Charts</h1>
+        <p class="subtitle">Automatically generate and view performance comparison charts</p>
+        
+        <div class="api-section">
+            <h3>🚀 API Integration</h3>
+            <div class="api-controls">
+                <input type="text" id="apiUrl" placeholder="API URL" value="http://localhost:8000" style="flex: 1;">
+                <input type="text" id="imagePath" placeholder="Image path (e.g., erininipinsta44.png)" value="erininipinsta44.png" style="flex: 1;">
+                <select id="libraries" style="flex: 1;">
+                    <option value="both">Both Libraries</option>
+                    <option value="opencv">OpenCV Only</option>
+                    <option value="pillow">Pillow Only</option>
+                </select>
+                <button onclick="runAnalysis()" id="analyzeBtn">🔍 Analyze & Generate Charts</button>
+            </div>
+            <div id="apiStatus" class="hidden"></div>
+            <div id="responseDisplay" class="response-display hidden"></div>
+        </div>
+        
+        <div class="instructions">
+            <strong>How it works:</strong>
+            <ol>
+                <li>Click "Analyze & Generate Charts" to process an image with both libraries</li>
+                <li>Charts will be automatically generated and displayed below</li>
+                <li>You can also manually paste base64 strings in the sections below</li>
+            </ol>
+        </div>
+
+        <div class="chart-section">
+            <div class="chart-title">⚡ Duration Comparison Chart</div>
+            <div class="chart-description">Bar chart comparing operation duration between OpenCV and Pillow</div>
+            <textarea id="duration" placeholder="Paste base64 string here..."></textarea>
+            <button onclick="showChart('duration')">Show Chart</button>
+            <div id="duration-display" class="chart-display hidden"></div>
+        </div>
+
+        <div class="chart-section">
+            <div class="chart-title">💾 Memory Usage Chart</div>
+            <div class="chart-description">Bar chart comparing memory usage between libraries</div>
+            <textarea id="memory" placeholder="Paste base64 string here..."></textarea>
+            <button onclick="showChart('memory')">Show Chart</button>
+            <div id="memory-display" class="chart-display hidden"></div>
+        </div>
+
+        <div class="chart-section">
+            <div class="chart-title">📊 Operation Breakdown Chart</div>
+            <div class="chart-description">Pie chart showing time distribution by operation</div>
+            <textarea id="breakdown" placeholder="Paste base64 string here..."></textarea>
+            <button onclick="showChart('breakdown')">Show Chart</button>
+            <div id="breakdown-display" class="chart-display hidden"></div>
+        </div>
+
+        <div class="chart-section">
+            <div class="chart-title">📈 Summary Statistics Table</div>
+            <div class="chart-description">Detailed performance statistics table</div>
+            <textarea id="summary" placeholder="Paste base64 string here..."></textarea>
+            <button onclick="showChart('summary')">Show Chart</button>
+            <div id="summary-display" class="chart-display hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        // API Integration Functions
+        async function runAnalysis() {
+            const apiUrl = document.getElementById('apiUrl').value;
+            const imagePath = document.getElementById('imagePath').value;
+            const libraries = document.getElementById('libraries').value;
+            const analyzeBtn = document.getElementById('analyzeBtn');
+            const statusDiv = document.getElementById('apiStatus');
+            const responseDiv = document.getElementById('responseDisplay');
+            
+            // Show loading state
+            analyzeBtn.disabled = true;
+            analyzeBtn.textContent = '⏳ Processing...';
+            statusDiv.innerHTML = '<p class="loading">🔄 Processing image and generating charts...</p>';
+            statusDiv.classList.remove('hidden');
+            
+            try {
+                // Step 1: Process the image
+                const processResponse = await fetch(`${apiUrl}/process/local`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        path: imagePath,
+                        libraries: libraries === 'both' ? ['opencv', 'pillow'] : [libraries],
+                        resize: [800, 600],
+                        grayscale: true,
+                        blur: 1.5,
+                        sharpen: true
+                    })
+                });
+                
+                if (!processResponse.ok) {
+                    throw new Error(`Process failed: ${processResponse.statusText}`);
+                }
+                
+                const processData = await processResponse.json();
+                console.log('Process results:', processData);
+                
+                // Step 2: Get visual analysis
+                const analysisResponse = await fetch(`${apiUrl}/analyze/visual`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(processData)
+                });
+                
+                if (!analysisResponse.ok) {
+                    throw new Error(`Analysis failed: ${analysisResponse.statusText}`);
+                }
+                
+                const analysisData = await analysisResponse.json();
+                console.log('Analysis results:', analysisData);
+                
+                // Step 3: Display charts automatically
+                displayChartsFromAPI(analysisData);
+                
+                // Show success status
+                statusDiv.innerHTML = '<p class="success">✅ Charts generated successfully!</p>';
+                responseDiv.innerHTML = '<pre>' + JSON.stringify(analysisData, null, 2) + '</pre>';
+                responseDiv.classList.remove('hidden');
+                
+            } catch (error) {
+                console.error('Error:', error);
+                statusDiv.innerHTML = '<p class="error">❌ Error: ' + error.message + '</p>';
+            } finally {
+                analyzeBtn.disabled = false;
+                analyzeBtn.textContent = '🔍 Analyze & Generate Charts';
+            }
+        }
+        
+        function displayChartsFromAPI(analysisData) {
+            const charts = analysisData.charts;
+            const descriptions = analysisData.chart_descriptions;
+            
+            // Display each chart automatically
+            Object.keys(charts).forEach(chartKey => {
+                const textarea = document.getElementById(chartKey);
+                const display = document.getElementById(chartKey + '-display');
+                
+                if (textarea && display && charts[chartKey]) {
+                    // Set the base64 data in the textarea
+                    textarea.value = charts[chartKey];
+                    
+                    // Display the chart
+                    display.innerHTML = `
+                        <p class="success">✅ ${descriptions[chartKey] || 'Chart loaded successfully!'}</p>
+                        <img src="data:image/png;base64,${charts[chartKey]}" alt="${chartKey} chart">
+                    `;
+                    display.classList.remove('hidden');
+                }
+            });
+        }
+        
+        // Manual chart display function
+        function showChart(chartId) {
+            const textarea = document.getElementById(chartId);
+            const display = document.getElementById(chartId + '-display');
+            const base64Data = textarea.value.trim();
+
+            if (!base64Data) {
+                alert('Please paste a base64 string first!');
+                return;
+            }
+
+            display.innerHTML = '<p class="success">✅ Chart loaded successfully!</p><img src="data:image/png;base64,' + base64Data + '" alt="Chart">';
+            display.classList.remove('hidden');
+        }
+        
+        // Auto-fill with sample data on page load
+        window.onload = function() {
+            // You can add any initialization code here
+            console.log('Chart viewer loaded successfully');
+        };
+    </script>
+</body>
+</html>
